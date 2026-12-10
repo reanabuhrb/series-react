@@ -1,16 +1,26 @@
-# React + Vite
+# SeriesHub — קטלוג סדרות ב־React
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+דף קטלוג של אתר SeriesHub: כרטיס לכל סדרה, שמירת סדרות, רשימת פרקים שנפתחת, וכפתורי סינון ומיון. בנוי עם React ו־Vite.
 
-Currently, two official plugins are available:
+## הרצה
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+ואז לפתוח בדפדפן את http://localhost:5173
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## תשובות לשאלות
 
-## Expanding the Oxlint configuration
+**1. בתקלה #3 הקונסול הראה שהמשתנה votes כן גדל. למה המסך לא השתנה, ומה useState עושה אחרת?**
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+`votes` היה משתנה רגיל (`let`) בתוך הפונקציה של הרכיב. השינוי שלו לא אומר ל־React שצריך לרנדר מחדש, ולכן המסך נשאר עם 0. גם אם היה רינדור, הפונקציה הייתה רצה מההתחלה ומאפסת את המשתנה ל־0. `useState` שומר את הערך אצל React בין רינדורים, והפונקציה `setVotes` גם מעדכנת את הערך וגם גורמת ל־React לרנדר את הרכיב מחדש עם הערך החדש.
+
+**2. איזה key בחרתם ב־SeriesList, ולמה לא כדאי להשתמש במיקום של הסדרה במערך (index)?**
+
+בחרתי ב־`show.id`, כי הוא ייחודי לכל סדרה ולא משתנה. כשמסננים או ממיינים, המיקום של כל סדרה במערך משתנה. אם ה־key היה ה־index, React היה מחבר את ה־state של כרטיס אחד (למשל "שמורה" או "פרקים פתוחים") לסדרה אחרת שהגיעה לאותו מיקום. עם id, ה־state נשאר צמוד לסדרה הנכונה.
+
+**3. בחלק C3 — למה מיינתם עותק, ומה היה קורה למערך series אם הייתם ממיינים אותו עצמו?**
+
+הפעולה `sort` משנה את המערך שעליו היא נקראת. אם הייתי ממיין את `series` עצמו, הנתונים המקוריים היו משתנים, ואחרי כיבוי כפתור המיון הרשימה לא הייתה חוזרת לסדר המקורי. לכן ממיינים עותק (`[...shown]`) ומשאירים את המקור בלי שינוי. זה גם הכלל ב־React: לא משנים נתונים קיימים, אלא יוצרים חדשים.
