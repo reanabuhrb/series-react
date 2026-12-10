@@ -1,14 +1,37 @@
+import { useState } from "react";
 import { platform, series } from "./data/series.js";
 import Header from "./components/Header.jsx";
 import SeriesList from "./components/SeriesList.jsx";
 
 function App() {
+  const [onlyRunning, setOnlyRunning] = useState(false);
+  const [sortByYear, setSortByYear] = useState(false);
+
+  let shown = onlyRunning ? series.filter(show => !show.ended) : series;
+  if (sortByYear) {
+    shown = [...shown].sort((a, b) => a.startYear - b.startYear);
+  }
+
   return (
     <>
       <Header platform={platform} count={series.length} />
       <main className="page">
-        <h2 className="page__title">הסדרות ({series.length})</h2>
-        <SeriesList series={series} />
+        <div className="toolbar">
+          <button
+            className={onlyRunning ? "btn btn--active" : "btn"}
+            onClick={() => setOnlyRunning(!onlyRunning)}
+          >
+            רק סדרות משודרות
+          </button>
+          <button
+            className={sortByYear ? "btn btn--active" : "btn"}
+            onClick={() => setSortByYear(!sortByYear)}
+          >
+            מיון לפי שנה
+          </button>
+        </div>
+        <h2 className="page__title">הסדרות ({shown.length})</h2>
+        <SeriesList series={shown} />
       </main>
     </>
   );
